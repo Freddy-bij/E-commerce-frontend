@@ -1,0 +1,191 @@
+
+DESSERT CART
+
+import { ShoppingCart } from "lucide-react";
+import type { CartItem, DessertItem } from "../types/cartt.types";
+
+
+interface CartItemsProps {
+  desserts: DessertItem[];
+  onAddToCart: (dessert: DessertItem) => void;
+  cart: CartItem[];
+}
+
+const CartItems: React.FC<CartItemsProps> = ({ desserts, onAddToCart, cart }) => {
+  const isInCart = (id: number) => {
+    return cart.some((item) => item.id === id);
+  };
+
+  return (
+    <>
+      {desserts.map((dessert) => (
+        <div key={dessert.id} className="bg-white rounded-lg overflow-hidden">
+          {/* Image Container */}
+          <div className="relative">
+            <img
+              src={dessert.image}
+              alt={dessert.description}
+              className={`w-full h-48 object-cover rounded-lg ${
+                isInCart(dessert.id) ? "border-2 border-red-500" : ""
+              }`}
+            />
+            
+            {/* Add to Cart Button */}
+            <button
+              onClick={() => onAddToCart(dessert)}
+              className={`absolute -bottom-5 left-1/2 transform -translate-x-1/2 
+                flex items-center gap-2 px-6 py-3 rounded-full font-semibold
+                transition-all duration-200 ${
+                  isInCart(dessert.id)
+                    ? "bg-red-500 text-white border-2 border-red-500"
+                    : "bg-white text-gray-800 border-2 border-gray-300 hover:border-red-500 hover:text-red-500"
+                }`}
+            >
+              <ShoppingCart size={18} />
+              {isInCart(dessert.id) ? "Added" : "Add to Cart"}
+            </button>
+          </div>
+
+          {/* Product Info */}
+          <div className="pt-8 pb-4">
+            <p className="text-sm text-gray-500 mb-1">{dessert.category}</p>
+            <h3 className="font-semibold text-gray-900 mb-1">
+              {dessert.description}
+            </h3>
+            <p className="text-red-500 font-bold text-lg">{dessert.price}</p>
+          </div>
+        </div>
+      ))}
+    </>
+  );
+};
+
+export default CartItems;
+
+ORDER CART
+
+
+// // import { Trash2, X } from "lucide-react";
+// import { X } from "lucide-react";
+// import emptyCartImg from "../images/empty-cart.svg";
+// import type { CartItem } from "../types/cartt.types";
+
+
+// interface CartOrderProps {
+//   cart: CartItem[];
+//   onRemoveItem: (id: number) => void;
+//   onUpdateQuantity: (id: number, quantity: number) => void;
+// }
+
+// const CartOrder: React.FC<CartOrderProps> = ({ cart, onRemoveItem, onUpdateQuantity }) => {
+//   const calculateTotal = () => {
+//     return cart.reduce((total, item) => {
+//       const price = parseFloat(item.price.replace("$", ""));
+//       return total + price * item.quantity;
+//     }, 0);
+//   };
+
+//   const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+
+//   return (
+//     <div className="w-[25%] bg-white rounded-lg p-6 h-fit sticky top-4">
+//       <h2 className="text-2xl font-bold text-red-500 mb-6">
+//         Your Cart ({totalItems})
+//       </h2>
+
+//       {cart.length === 0 ? (
+//         <div className="flex flex-col items-center justify-center py-8">
+//           <img 
+//             src={emptyCartImg} 
+//             alt="Empty cart" 
+//             className="w-32 h-32 mb-4"
+//           />
+//           <p className="text-gray-500 text-center">
+//             Your added items will appear here
+//           </p>
+//         </div>
+//       ) : (
+//         <>
+//           {/* Cart Items */}
+//           <div className="space-y-4 mb-6">
+//             {cart.map((item) => (
+//               <div
+//                 key={item.id}
+//                 className="flex items-start justify-between border-b pb-4"
+//               >
+//                 <div className="flex-1">
+//                   <h4 className="font-semibold text-gray-900 mb-2">
+//                     {item.description}
+//                   </h4>
+//                   <div className="flex items-center gap-4 text-sm">
+//                     <span className="text-red-500 font-semibold">
+//                       {item.quantity}x
+//                     </span>
+//                     <span className="text-gray-500">@ {item.price}</span>
+//                     <span className="font-semibold text-gray-700">
+//                       ${(parseFloat(item.price.replace("$", "")) * item.quantity).toFixed(2)}
+//                     </span>
+//                   </div>
+
+//                   {/* Quantity Controls */}
+//                   <div className="flex items-center gap-3 mt-3">
+//                     <button
+//                       onClick={() => onUpdateQuantity(item.id, item.quantity - 1)}
+//                       className="w-6 h-6 rounded-full border-2 border-red-500 
+//                         flex items-center justify-center hover:bg-red-500 
+//                         hover:text-white transition-colors"
+//                     >
+//                       -
+//                     </button>
+//                     <span className="font-semibold">{item.quantity}</span>
+//                     <button
+//                       onClick={() => onUpdateQuantity(item.id, item.quantity + 1)}
+//                       className="w-6 h-6 rounded-full border-2 border-red-500 
+//                         flex items-center justify-center hover:bg-red-500 
+//                         hover:text-white transition-colors"
+//                     >
+//                       +
+//                     </button>
+//                   </div>
+//                 </div>
+
+//                 <button
+//                   onClick={() => onRemoveItem(item.id)}
+//                   className="text-gray-400 hover:text-red-500 transition-colors"
+//                 >
+//                   <X size={20} />
+//                 </button>
+//               </div>
+//             ))}
+//           </div>
+
+//           {/* Order Total */}
+//           <div className="flex items-center justify-between py-4 border-t">
+//             <span className="text-gray-600">Order Total</span>
+//             <span className="text-2xl font-bold text-gray-900">
+//               ${calculateTotal().toFixed(2)}
+//             </span>
+//           </div>
+
+//           {/* Carbon Neutral Badge */}
+//           <div className="bg-gray-50 rounded-lg p-4 mb-4 flex items-center gap-2">
+//             <span className="text-green-600">🌱</span>
+//             <p className="text-sm text-gray-600">
+//               This is a <span className="font-semibold">carbon-neutral</span> delivery
+//             </p>
+//           </div>
+
+//           {/* Confirm Order Button */}
+//           <button className="w-full bg-red-500 text-white py-3 rounded-full 
+//             font-semibold hover:bg-red-600 transition-colors">
+//             Confirm Order
+//           </button>
+//         </>
+//       )}
+//     </div>
+//   );
+// };
+
+// export default CartOrder;
+
+
